@@ -1,4 +1,5 @@
 # Uploads the server (api/) to the reg.ru hosting over FTP and writes its settings from the repository secrets.
+# Started by any change in api/ or by hand (Actions → Run workflow).
 # Secrets (Settings → Secrets and variables → Actions):
 #   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD — FTP access from the reg.ru panel
 #   APP_PASSWORD — the password for signing in to GreatLinks

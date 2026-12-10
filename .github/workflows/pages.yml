@@ -1,4 +1,5 @@
 # Publishes the interface (web/) to GitHub Pages: https://nksm-test.github.io/my-favorite-links/
+# Started by any change in web/ or by hand (Actions → Run workflow).
 name: Сайт на GitHub Pages
 
 on:
