@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход — GreatLinks</title>
+  <meta name="theme-color" content="#2b59c3">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <h1><span class="brand-mark" aria-hidden="true">★</span> GreatLinks</h1>
+    <p class="muted">Твоё единое избранное. Введи пароль, чтобы войти.</p>
+    <form id="form" autocomplete="on">
+      <label for="password">Пароль</label>
+      <input id="password" name="password" type="password" placeholder="Пароль" autocomplete="current-password" autofocus required>
+      <button class="primary" id="submit" type="submit">Войти</button>
+    </form>
+    <p class="form-error" id="error" role="alert"></p>
+  </main>
+  <script type="module" src="login.js"></script>
+</body>
+</html>

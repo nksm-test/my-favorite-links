@@ -1,0 +1,83 @@
+# Uploads the server (api/) to the reg.ru hosting over FTP and writes its settings from the repository secrets.
+# Secrets (Settings → Secrets and variables → Actions):
+#   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD — FTP access from the reg.ru panel
+#   APP_PASSWORD — the password for signing in to GreatLinks
+#   TELEGRAM_BOT_TOKEN, JEV_API_KEY — optional
+#   FTP_API_DIR (default www/api.signalmuseum.space), FTP_DATA_DIR (default www/greatlinks-data) — optional
+name: Сервер на reg.ru
+
+on:
+  push:
+    branches: [main]
+    paths: ['api/**', '.github/workflows/deploy-api.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      API_DIR: ${{ secrets.FTP_API_DIR || 'www/api.signalmuseum.space' }}
+      DATA_DIR: ${{ secrets.FTP_DATA_DIR || 'www/greatlinks-data' }}
+      APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      JEV_API_KEY: ${{ secrets.JEV_API_KEY }}
+      PUBLIC_URL: https://api.signalmuseum.space
+      FRONTEND_URL: https://nksm-test.github.io/my-favorite-links
+      ALLOWED_ORIGINS: https://nksm-test.github.io
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Проверить, что заданы доступы
+        run: |
+          missing=""
+          for name in FTP_SERVER FTP_USERNAME FTP_PASSWORD APP_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Не заданы секреты репозитория:$missing"
+            exit 1
+          fi
+
+      - name: Проверить PHP
+        run: for f in api/index.php api/lib/*.php; do php -l "$f"; done
+
+      - name: Собрать настройки сервера
+        run: |
+          mkdir -p build
+          php -r '
+            $keys = ["APP_PASSWORD", "TELEGRAM_BOT_TOKEN", "JEV_API_KEY", "PUBLIC_URL", "FRONTEND_URL", "ALLOWED_ORIGINS"];
+            $c = [];
+            foreach ($keys as $k) $c[$k] = (string) getenv($k);
+            file_put_contents("build/config.php", "<?php\n// Written by GitHub Actions from the repository secrets. Do not edit here.\nreturn " . var_export($c, true) . ";\n");
+          '
+          printf 'Require all denied\n' > build/.htaccess
+
+      - name: Установить lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Загрузить на хостинг
+        run: |
+          lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" <<LFTP
+          set ftp:ssl-allow yes
+          set net:max-retries 2
+          set net:timeout 30
+          mkdir -p -f $API_DIR
+          mkdir -p -f $DATA_DIR
+          mirror --reverse --verbose --exclude-glob .DS_Store api/ $API_DIR/
+          put build/config.php -o $DATA_DIR/config.php
+          put build/.htaccess -o $DATA_DIR/.htaccess
+          ls $DATA_DIR
+          bye
+          LFTP
+
+      - name: Проверить сервер
+        run: |
+          sleep 5
+          curl -fsS --max-time 20 "$PUBLIC_URL/api/health" || echo "::warning::Сервер пока не отвечает по $PUBLIC_URL (поддомен, SSL или версия PHP)"

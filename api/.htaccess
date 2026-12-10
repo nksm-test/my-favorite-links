@@ -1,0 +1,16 @@
+# GreatLinks API: every address goes to index.php.
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Apache drops the Authorization header for PHP (CGI/FastCGI) unless it is passed on explicitly.
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  RewriteCond %{REQUEST_URI} !^/index\.php
+  RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+<IfModule mod_setenvif.c>
+  SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+</IfModule>

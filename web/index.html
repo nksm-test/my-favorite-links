@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GreatLinks — единое избранное</title>
+  <meta name="theme-color" content="#2b59c3">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#feed"><span class="brand-mark" aria-hidden="true">★</span> GreatLinks</a>
+    <nav class="nav" id="nav" aria-label="Разделы сайта">
+      <a href="#feed" data-view="feed">Лента</a>
+      <a href="#cleanup" data-view="cleanup">Почистить</a>
+      <a href="#trash" data-view="trash">Корзина</a>
+      <a href="#categories" data-view="categories">Разделы</a>
+      <a href="#channels" data-view="channels">Каналы</a>
+    </nav>
+    <button class="link-button" id="ui-toggle" type="button">Старый вид</button>
+    <button class="link-button" id="logout" type="button">Выйти</button>
+  </header>
+  <div class="offline" id="offline" role="status" hidden>Нет связи — показан сохранённый список</div>
+  <main class="main" id="view" aria-live="polite"><p class="muted">Загружаю…</p></main>
+  <div class="toast-box" id="toasts" aria-live="polite"></div>
+  <script>try{if(!localStorage.getItem('gl-session'))location.replace('login.html?next='+encodeURIComponent(location.pathname+location.search+location.hash))}catch(e){}</script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

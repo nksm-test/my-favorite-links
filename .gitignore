@@ -1,0 +1,6 @@
+.DS_Store
+*.db
+*.db-*
+config.php
+!api/**/*.php
+.env
