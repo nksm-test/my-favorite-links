@@ -65,7 +65,10 @@ jobs:
 
       - name: Загрузить на хостинг
         run: |
-          lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$FTP_SERVER" <<LFTP
+          # The secret may hold "ftp://host/", spaces or a port: keep only the host name.
+          HOST=$(printf '%s' "$FTP_SERVER" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/:].*$##')
+          echo "FTP-хост: ${HOST:0:3}… (${#HOST} символов); адрес находится: $(getent hosts "$HOST" >/dev/null && echo да || echo нет)"
+          lftp -u "$FTP_USERNAME,$FTP_PASSWORD" "$HOST" <<LFTP
           set ftp:ssl-allow yes
           set net:max-retries 2
           set net:timeout 30
